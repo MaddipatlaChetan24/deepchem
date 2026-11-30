@@ -992,7 +992,8 @@ class BalancingTransformer(Transformer):
         idstrans: np.ndarray
             Transformed array of ids
         """
-        w_balanced = np.zeros_like(w)
+        # Integer weights would truncate the fractional class weights
+        w_balanced = np.zeros(w.shape, dtype=np.result_type(w, np.float32))
         if len(y.shape) == 1 and len(w.shape) == 2 and w.shape[1] == 1:
             y = np.expand_dims(y, 1)
         if len(y.shape) == 1:

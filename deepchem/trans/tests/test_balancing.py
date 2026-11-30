@@ -188,3 +188,15 @@ def test_array_shapes():
     sum0 = np.sum(wt[np.where(y == 0)])
     sum1 = np.sum(wt[np.where(y == 1)])
     assert np.isclose(sum0, sum1)
+
+
+def test_integer_weights():
+    """Test BalancingTransformer keeps fractional class weights for integer w."""
+    X = np.zeros((4, 1))
+    y = np.array([[0], [0], [0], [1]])
+    w = np.ones((4, 1), dtype=int)
+    dataset = dc.data.NumpyDataset(X, y, w)
+    transformer = dc.trans.BalancingTransformer(dataset=dataset)
+    w_t = transformer.transform(dataset).w
+    np.testing.assert_allclose(w_t.ravel(), [4 / 3, 4 / 3, 4 / 3, 4])
+    assert np.isclose(np.sum(w_t[y == 0]), np.sum(w_t[y == 1]))
