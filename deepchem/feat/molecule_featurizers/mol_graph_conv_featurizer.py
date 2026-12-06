@@ -19,6 +19,8 @@ from deepchem.utils.molecule_feature_utils import get_bond_type_one_hot
 from deepchem.utils.molecule_feature_utils import get_bond_is_in_same_ring_one_hot
 from deepchem.utils.molecule_feature_utils import get_bond_is_conjugated_one_hot
 from deepchem.utils.molecule_feature_utils import get_bond_stereo_one_hot
+from deepchem.utils.molecule_feature_utils import DEFAULT_BOND_TYPE_SET
+from deepchem.utils.molecule_feature_utils import DEFAULT_BOND_STEREO_SET
 from deepchem.utils.molecule_feature_utils import get_atom_formal_charge_one_hot
 from deepchem.utils.molecule_feature_utils import get_atom_implicit_valence_one_hot
 from deepchem.utils.molecule_feature_utils import get_atom_explicit_valence_one_hot
@@ -72,6 +74,11 @@ def _construct_atom_feature(atom: RDKitAtom, h_bond_infos: List[Tuple[int,
         partial_charge = get_atom_partial_charge(atom)
         atom_feat = np.concatenate([atom_feat, np.array(partial_charge)])
     return atom_feat
+
+
+# bond type, same ring, conjugated and stereo (which has an extra unknown entry)
+_NUM_BOND_FEATURES = len(DEFAULT_BOND_TYPE_SET) + 1 + 1 + len(
+    DEFAULT_BOND_STEREO_SET) + 1
 
 
 def _construct_bond_feature(bond: RDKitBond) -> np.ndarray:
@@ -231,7 +238,9 @@ class MolGraphConvFeaturizer(MolecularFeaturizer):
             features = []
             for bond in datapoint.GetBonds():
                 features += 2 * [_construct_bond_feature(bond)]
-            bond_features = np.asarray(features, dtype=float)
+            # keep a 2D array for molecules without bonds, e.g. salts
+            bond_features = np.asarray(features, dtype=float).reshape(
+                -1, _NUM_BOND_FEATURES)
 
         # load_sdf_files returns pos as strings but user can also specify
         # numpy arrays for atom coordinates

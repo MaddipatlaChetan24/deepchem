@@ -43,6 +43,18 @@ class TestMolGraphConvFeaturizer(unittest.TestCase):
         assert graph_feat[1].num_edges == 44
         assert graph_feat[1].num_edge_features == 11
 
+    def test_featurizer_with_use_edge_no_bonds(self):
+        # Salts have several atoms but no bonds
+        featurizer = MolGraphConvFeaturizer(use_edges=True)
+        graph_feat = featurizer.featurize(["[Na+].[Cl-]", "CC"])
+        assert len(graph_feat) == 2
+
+        assert graph_feat[0].num_nodes == 2
+        assert graph_feat[0].num_edges == 0
+        assert graph_feat[0].edge_features.shape == (0, 11)
+        assert graph_feat[0].num_edge_features == 11
+        assert graph_feat[1].num_edge_features == 11
+
     def test_featurizer_with_use_chirality(self):
         smiles = ["C1=CC=CN=C1", "O=C(NCc1cc(OC)c(O)cc1)CCCC/C=C/C(C)C"]
         featurizer = MolGraphConvFeaturizer(use_chirality=True)
