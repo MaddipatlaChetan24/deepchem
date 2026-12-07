@@ -125,7 +125,7 @@ class SmilesToImage(MolecularFeaturizer):
             atom_props = np.array(
                 [[atom.GetAtomicNum()] for atom in cmol.GetAtoms()])
 
-            bond_props = bond_props.astype(np.float32)
+            bond_props = bond_props.reshape(-1, 3).astype(np.float32)
             atom_props = atom_props.astype(np.float32)
 
         else:
@@ -145,7 +145,7 @@ class SmilesToImage(MolecularFeaturizer):
                 atom.GetHybridization().real,
             ] for atom in cmol.GetAtoms()])
 
-            bond_props = bond_props.astype(np.float32)
+            bond_props = bond_props.reshape(-1, 3).astype(np.float32)
             atom_props = atom_props.astype(np.float32)
 
             partial_charges = atom_props[:, 1]

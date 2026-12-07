@@ -97,3 +97,11 @@ class TestSmilesToImage(unittest.TestCase):
                                    img_spec="std")
         features = featurizer.featurize(self.long_molecule_smiles)
         assert features.shape == (1, 0)
+
+    def test_smiles_to_image_no_bonds(self):
+        """Test SmilesToImage for molecules without bonds"""
+        for img_spec, channels in [("std", 1), ("engd", 4)]:
+            featurizer = SmilesToImage(img_size=20, img_spec=img_spec)
+            features = featurizer.featurize(["C", "[Na+]", "CCO"])
+            assert features.shape == (3, 20, 20, channels)
+            assert features[0, :, :, :].any()
